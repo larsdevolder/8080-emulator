@@ -185,5 +185,21 @@ TEST_CASE_METHOD(Cpu, "CPU") {
             REQUIRE(value1 == this->memory.read(address));
             REQUIRE(value2 == this->memory.read(address+1));
         }
+
+        SECTION("LDAX") {
+            auto rp = GENERATE(0b00, 0b01);  // Only register pairs BC and DE
+            uint16_t address = GEN_ADDRESS;
+            uint8_t value = GEN_VALUE;
+
+            CpuTestWrapper::setRegPairValue(rp, *this, address);
+            this->memory.write(address, value);
+
+            uint8_t instruction = 0b00001010 | (rp << 4);
+            fakerom.put(instruction);
+            this->loadRom(fakerom);
+            this->decode();
+
+            REQUIRE(value == this->regs.A);
+        }
     }
 }   
