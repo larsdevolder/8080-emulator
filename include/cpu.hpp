@@ -53,4 +53,22 @@ class CpuTestWrapper {
                     return 0;
             }
         }
+        static void setRegPairValue(int rp, Cpu& cpu, uint16_t value) {
+            switch (rp) {
+                case 0b00:
+                    cpu.regs.setBC(value);
+                    return;
+                case 0b01:
+                    cpu.regs.setDE(value);
+                    return;
+                case 0b10:
+                    cpu.regs.setHL(value);
+                    return;
+                case 0b11:
+                    cpu.regs.SP = value;
+                    return;
+                default:
+                    FAIL("Invalid register pair index: " << rp);
+            }
+        }
 };
