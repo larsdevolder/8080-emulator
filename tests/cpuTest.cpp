@@ -337,6 +337,51 @@ TEST_CASE_METHOD(Cpu, "CPU") {
                         REQUIRE(this->regs.getZero() == true);
                     }
                 }
+            
+                SECTION("Sign") {
+                    uint8_t valueA = 0b01000000; // 64
+                    this->regs.A = valueA;
+                    uint8_t valueToAdd = 0b01000001; // 65
+
+                    SECTION("ADD r") {
+                        auto r = GEN_REGS;
+
+                        uint8_t* reg = CpuTestWrapper::getreg(r, *this);
+                        *reg = valueToAdd;
+                        uint8_t sum = this->regs.A + *reg;
+
+                        uint8_t instruction = 0b10000000 | r;
+                        fakerom.put(instruction);
+                        this->loadRom(fakerom);
+                        this->decode();
+
+                        CAPTURE(r, (int)valueA, (int)valueToAdd, (int)sum,
+                                (int)this->regs.A);
+                        REQUIRE(sum == this->regs.A);
+                        REQUIRE(sum >= 128);
+                        REQUIRE(this->regs.getSign() == true);
+                    }
+
+                    SECTION("ADD m") {
+                        uint16_t address = GEN_ADDRESS;
+
+                        this->memory.write(address, valueToAdd);
+                        this->regs.setHL(address);
+
+                        uint8_t sum = this->regs.A + valueToAdd;
+
+                        uint8_t instruction = 0b10000110;
+                        fakerom.put(instruction);
+                        this->loadRom(fakerom);
+                        this->decode();
+
+                        CAPTURE((int)valueA, (int)valueToAdd, (int)sum,
+                                (int)this->regs.A);
+                        REQUIRE(sum == this->regs.A);
+                        REQUIRE(sum >= 128);
+                        REQUIRE(this->regs.getSign() == true);
+                    }
+                }
             }
         }
     }
