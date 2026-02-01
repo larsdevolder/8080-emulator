@@ -240,4 +240,104 @@ TEST_CASE_METHOD(Cpu, "CPU") {
             REQUIRE(this->regs.E == valueL);
         }
     }
+
+    SECTION("Arithmetic Group") {
+        SECTION("ADD") {
+            SECTION("ADDITION") {
+                uint8_t valueA = GEN_VALUE;
+                this->regs.A = valueA;
+                
+                uint8_t valueToAdd = GEN_VALUE;
+
+                SECTION("ADD r") {
+                    auto r = GEN_REGS;
+
+                    uint8_t* reg = CpuTestWrapper::getreg(r, *this);
+                    *reg = valueToAdd;
+                    uint8_t sum = this->regs.A + *reg;
+
+                    uint8_t instruction = 0b10000000 | r;
+                    fakerom.put(instruction);
+                    this->loadRom(fakerom);
+                    this->decode();
+
+                    CAPTURE(r, (int)valueA, (int)valueToAdd, (int)sum, (int)this->regs.A);
+                    REQUIRE(sum == this->regs.A);
+                }
+
+                SECTION("ADD m") {
+                    uint16_t address = GEN_ADDRESS;
+
+                    this->memory.write(address, valueToAdd);
+                    this->regs.setHL(address);
+
+                    uint8_t sum = this->regs.A + valueToAdd;
+
+                    uint8_t instruction = 0b10000110;
+                    fakerom.put(instruction);
+                    this->loadRom(fakerom);
+                    this->decode();
+
+                    CAPTURE((int)valueA, (int)valueToAdd, (int)sum,
+                            (int)this->regs.A);
+                    REQUIRE(sum == this->regs.A);
+                }
+            }
+            
+            SECTION("FLAGS") {
+                SECTION("Zero") {
+                    uint8_t valueA = GEN_VALUE;
+                    this->regs.A = valueA;
+                    uint8_t valueToAdd = -valueA;
+
+                    uint8_t sum;
+
+                    SECTION("ADD r") {
+                        auto r = GEN_REGS;
+
+                        if (r == 7) { // if chosen register is A
+                            valueA = 0;
+                            valueToAdd = 0;
+                            this->regs.A = 0;
+                        }
+
+                        uint8_t* reg = CpuTestWrapper::getreg(r, *this);
+                        *reg = valueToAdd;
+                        sum = this->regs.A + *reg;
+
+                        uint8_t instruction = 0b10000000 | r;
+                        fakerom.put(instruction);
+                        this->loadRom(fakerom);
+                        this->decode();
+
+                        CAPTURE(r, (int)valueA, (int)valueToAdd, (int)sum,
+                                (int)this->regs.A);
+                        REQUIRE(sum == this->regs.A);
+                        REQUIRE(sum == 0);
+                        REQUIRE(this->regs.getZero() == true);
+                    }
+
+                    SECTION("ADD m") {
+                        uint16_t address = GEN_ADDRESS;
+
+                        this->memory.write(address, valueToAdd);
+                        this->regs.setHL(address);
+
+                        sum = this->regs.A + valueToAdd;
+
+                        uint8_t instruction = 0b10000110;
+                        fakerom.put(instruction);
+                        this->loadRom(fakerom);
+                        this->decode();
+
+                        CAPTURE((int)valueA, (int)valueToAdd, (int)sum,
+                                (int)this->regs.A);
+                        REQUIRE(sum == this->regs.A);
+                        REQUIRE(sum == 0);
+                        REQUIRE(this->regs.getZero() == true);
+                    }
+                }
+            }
+        }
+    }
 }   
