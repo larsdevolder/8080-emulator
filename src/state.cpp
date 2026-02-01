@@ -29,7 +29,7 @@ void Registers::setFlags(uint16_t result, bool enableZero, bool enableSign, bool
     if (((uint8_t)result & 0b10000000 && enableSign) >> 7 ==  0b1) { // Sign flag, most significant bit set
         F |= 0b10000000; // 8th bit
     } else {
-        F &= ~0b1000000;
+        F &= ~0b10000000;
     }
     if (std::popcount((uint8_t)result) % 2 == 0 && enableParity) { // Parity flag, modulo 2 sum of bits is zero 
         F |= 0b00000100; // 3th bit
