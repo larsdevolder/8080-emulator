@@ -201,5 +201,22 @@ TEST_CASE_METHOD(Cpu, "CPU") {
 
             REQUIRE(value == this->regs.A);
         }
+
+        SECTION("STAX") {
+            auto rp = GENERATE(0b00, 0b01);  // Only register pairs BC and DE
+            uint16_t address = GEN_ADDRESS;
+            uint8_t value = GEN_VALUE;
+
+            this->regs.A = value;
+            CpuTestWrapper::setRegPairValue(rp, *this, address);
+
+            uint8_t instruction = 0b00000010 | (rp << 4);
+            fakerom.put(instruction);
+            this->loadRom(fakerom);
+            this->decode();
+
+            REQUIRE(value == this->memory.read(address));
+        }
+    
     }
 }   
