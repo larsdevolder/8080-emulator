@@ -218,5 +218,26 @@ TEST_CASE_METHOD(Cpu, "CPU") {
             REQUIRE(value == this->memory.read(address));
         }
     
+        SECTION("XCHG") {
+            uint8_t valueH = GEN_VALUE;
+            uint8_t valueL = GEN_VALUE;
+            uint8_t valueD = GEN_VALUE;
+            uint8_t valueE = GEN_VALUE;
+
+            this->regs.H = valueH;
+            this->regs.L = valueL;
+            this->regs.D = valueD;
+            this->regs.E = valueE;
+
+            uint8_t instruction = 0b11101011;
+            fakerom.put(instruction);
+            this->loadRom(fakerom);
+            this->decode();
+
+            REQUIRE(this->regs.H == valueD);
+            REQUIRE(this->regs.L == valueE);
+            REQUIRE(this->regs.D == valueH);
+            REQUIRE(this->regs.E == valueL);
+        }
     }
 }   
