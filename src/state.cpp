@@ -26,7 +26,7 @@ void Registers::setFlags(uint16_t result, bool enableZero, bool enableSign, bool
     } else {
         F &= ~0b01000000;
     }
-    if (((uint8_t)result & 0b10000000 && enableSign) >> 7 ==  0b1) { // Sign flag, most significant bit set
+    if ((((uint8_t)result & 0b10000000) >> 7) ==  1 && enableSign) { // Sign flag, most significant bit set
         F |= 0b10000000; // 8th bit
     } else {
         F &= ~0b10000000;
